@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Test Selection - Chinese Language Tutor">
+  <title>Select Test - Chinese Language Tutor</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="container">
+      <div class="nav-wrapper">
+        <div class="logo">LangTutor</div>
+        <button class="mobile-menu-toggle" onclick="toggleMobileMenu()" aria-label="Toggle menu">
+          ☰
+        </button>
+        <ul class="nav-links" id="mobileMenu">
+          <li><a href="index.html#home" class="nav-link" onclick="closeMobileMenu()">Home</a></li>
+          <li><a href="quiz-select.html" class="nav-link">Quizzes</a></li>
+          <li><a href="test-select.html" class="nav-link">Tests</a></li>
+          <li><a href="flashcard-select.html" class="nav-link">Flashcards</a></li>
+          <li><a href="progress.html" class="nav-link">Progress</a></li>
+          <li><a href="resources.html" class="nav-link">Resources</a></li>
+          <li><a href="writing.html" class="nav-link">Writing Practice</a></li>
+        </ul>
+        <button id="darkModeToggle" class="dark-mode-toggle" onclick="DarkMode.toggle()" aria-label="Toggle dark mode">🌙</button>
+      </div>
+    </div>
+  </nav>
+
+  <section class="practice">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">Choose Your Test</h2>
+        <p class="section-subtitle">Select a level for comprehensive testing</p>
+      </div>
+
+      <div class="selection-container">
+        <!-- Level Selection -->
+        <div class="selection-step">
+          <h3 class="step-title">
+            <span class="step-number">1</span>
+            Select Your Level
+          </h3>
+          
+          <div class="level-selection-grid">
+            <!-- Newbie -->
+            <div class="selection-card" onclick="selectLevel('newbie')" data-level="newbie">
+              <div class="card-icon">🌱</div>
+              <h4 class="card-title">Newbie</h4>
+              <div class="card-stats">
+                <span class="stat-badge">87 words</span>
+              </div>
+            </div>
+
+            <!-- Level 1 -->
+            <div class="selection-card" onclick="selectLevel('level1')" data-level="level1">
+              <div class="card-icon">📘</div>
+              <h4 class="card-title">Level 1</h4>
+              <div class="card-stats">
+                <span class="stat-badge">475 words</span>
+              </div>
+            </div>
+
+            <!-- Level 2 -->
+            <div class="selection-card" onclick="selectLevel('level2')" data-level="level2">
+              <div class="card-icon">📗</div>
+              <h4 class="card-title">Level 2</h4>
+              <div class="card-stats">
+                <span class="stat-badge">7 words</span>
+              </div>
+            </div>
+
+            <!-- Level 3 (Locked) -->
+            <div class="selection-card locked" onclick="showLockedMessage('Level 3')">
+              <div class="lock-overlay">
+                <div class="lock-icon">🔒</div>
+              </div>
+              <div class="card-icon">📙</div>
+              <h4 class="card-title">Level 3</h4>
+            </div>
+
+            <!-- SJKC -->
+            <div class="selection-card special" onclick="selectLevel('sjkc')" data-level="sjkc">
+              <div class="card-icon">🏫</div>
+              <h4 class="card-title">SJKC</h4>
+            </div>
+          </div>
+        </div>
+
+        <!-- Status Message -->
+        <div class="selection-status" id="statusMessage"></div>
+
+        <!-- Proceed Button -->
+        <div class="selection-actions">
+          <button class="btn btn-primary btn-large" onclick="proceedToTest()" id="proceedBtn" disabled>
+            Start Test
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2026 Chinese Language Tutor. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="quizzes.js"></script>
+  <script>
+    let selectedLanguage = 'mandarin'; // Auto-select Mandarin since it's the only option
+    let selectedLevel = null;
+
+    function selectLevel(level) {
+      selectedLevel = level;
+      updateUI();
+    }
+
+    function showLockedMessage(levelName) {
+      const statusMsg = document.getElementById('statusMessage');
+      statusMsg.innerHTML = `🔒 ${levelName} will be unlocked soon! Keep practicing current levels.`;
+      statusMsg.className = 'selection-status locked-message';
+      setTimeout(() => {
+        statusMsg.innerHTML = '';
+        statusMsg.className = 'selection-status';
+      }, 3000);
+    }
+
+    function updateUI() {
+      // Update selected states for level cards
+      document.querySelectorAll('.selection-card[data-level]').forEach(card => {
+        const level = card.getAttribute('data-level');
+        card.classList.toggle('selected', level === selectedLevel);
+      });
+      
+      // Enable/disable proceed button
+      const proceedBtn = document.getElementById('proceedBtn');
+      proceedBtn.disabled = !selectedLevel;
+      
+      // Update status message
+      const statusMsg = document.getElementById('statusMessage');
+      if (selectedLevel) {
+        const levelNames = {
+          'newbie': 'Newbie',
+          'level1': 'Level 1',
+          'level2': 'Level 2',
+          'sjkc': 'SJKC'
+        };
+        let message = `<span class="status-icon">✓</span> ${levelNames[selectedLevel] || selectedLevel} Test Ready`;
+        statusMsg.innerHTML = message;
+        statusMsg.className = 'selection-status active';
+      } else {
+        statusMsg.innerHTML = '';
+        statusMsg.className = 'selection-status';
+      }
+    }
+
+    function proceedToTest() {
+      if (selectedLanguage && selectedLevel) {
+        const levelNames = {
+          'newbie': 'Newbie',
+          'level1': 'Level 1',
+          'level2': 'Level 2',
+          'level3': 'Level 3',
+          'sjkc': 'SJKC'
+        };
+        const levelName = levelNames[selectedLevel] || selectedLevel;
+        if (confirm(`Ready to start Mandarin ${levelName} test?`)) {
+          window.location.href = `tests.html?language=${selectedLanguage}&level=${selectedLevel}`;
+        }
+      }
+    }
+
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobileMenu');
+      menu.classList.toggle('active');
+    }
+
+    function closeMobileMenu() {
+      const menu = document.getElementById('mobileMenu');
+      menu.classList.remove('active');
+    }
+  </script>
+  <script src="app.js"></script>
+
+</body>
+</html>

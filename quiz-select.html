@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Quiz Selection - Chinese Language Tutor">
+  <title>Select Quiz - Chinese Language Tutor</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="container">
+      <div class="nav-wrapper">
+        <div class="logo">LangTutor</div>
+        <button class="mobile-menu-toggle" onclick="toggleMobileMenu()" aria-label="Toggle menu">
+          ☰
+        </button>
+        <ul class="nav-links" id="mobileMenu">
+          <li><a href="index.html#home" class="nav-link" onclick="closeMobileMenu()">Home</a></li>
+          <li><a href="quiz-select.html" class="nav-link">Quizzes</a></li>
+          <li><a href="test-select.html" class="nav-link">Tests</a></li>
+          <li><a href="flashcard-select.html" class="nav-link">Flashcards</a></li>
+          <li><a href="progress.html" class="nav-link">Progress</a></li>
+          <li><a href="resources.html" class="nav-link">Resources</a></li>
+          <li><a href="writing.html" class="nav-link">Writing Practice</a></li>
+        </ul>
+        <button id="darkModeToggle" class="dark-mode-toggle" onclick="DarkMode.toggle()" aria-label="Toggle dark mode">🌙</button>
+        <button id="installBtn" class="btn btn-secondary" style="display:none; margin-left:8px;" aria-label="Install app">Install</button>
+      </div>
+    </div>
+  </nav>
+
+  <section class="practice">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">Choose Your Quiz</h2>
+        <p class="section-subtitle">Select a level to begin practicing</p>
+      </div>
+
+      <div class="selection-container">
+        <!-- Step 1: Level Selection -->
+        <div class="selection-step">
+          <h3 class="step-title">
+            <span class="step-number">1</span>
+            Select Your Level
+          </h3>
+          
+          <div class="level-selection-grid">
+            <!-- Newbie -->
+            <div class="selection-card" onclick="selectLevel('newbie')" data-level="newbie">
+              <div class="card-icon">🌱</div>
+              <h4 class="card-title">Newbie</h4>
+              <div class="card-stats">
+                <span class="stat-badge">87 words</span>
+              </div>
+            </div>
+
+            <!-- Level 1 -->
+            <div class="selection-card" onclick="selectLevel('level1')" data-level="level1">
+              <div class="card-icon">📘</div>
+              <h4 class="card-title">Level 1</h4>
+              <div class="card-stats">
+                <span class="stat-badge">475 words</span>
+              </div>
+            </div>
+
+            <!-- Level 2 -->
+            <div class="selection-card" onclick="selectLevel('level2')" data-level="level2">
+              <div class="card-icon">📗</div>
+              <h4 class="card-title">Level 2</h4>
+              <div class="card-stats">
+                <span class="stat-badge">7 words</span>
+              </div>
+            </div>
+
+            <!-- Level 3 (Unlocked) -->
+            <div class="selection-card" onclick="selectLevel('level3')" data-level="level3">
+              <div class="card-icon">📙</div>
+              <h4 class="card-title">Level 3</h4>
+            </div>
+
+            <!-- SJKC -->
+            <div class="selection-card special" onclick="selectLevel('sjkc')" data-level="sjkc">
+              <div class="card-icon">🏫</div>
+              <h4 class="card-title">SJKC</h4>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2: Category Selection (for Level 1 & 2) -->
+        <div class="selection-step" id="categoryStep" style="display: none;">
+          <h3 class="step-title">
+            <span class="step-number">2</span>
+            Choose Category
+          </h3>
+          
+          <div class="category-selection-grid">
+            <div class="selection-card category-card" onclick="selectCategory('text')" data-category="text">
+              <div class="card-icon">📖</div>
+              <h4 class="card-title">Text</h4>
+            </div>
+
+            <div class="selection-card category-card" onclick="selectCategory('hanyupinyin')" data-category="hanyupinyin">
+              <div class="card-icon">🔤</div>
+              <h4 class="card-title">Hanyu Pinyin</h4>
+            </div>
+
+            <div class="selection-card category-card" onclick="selectCategory('extravocab')" data-category="extravocab">
+              <div class="card-icon">📚</div>
+              <h4 class="card-title">Extra Vocab</h4>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3: Subcategory Selection (for Newbie and Level 1) -->
+        <div class="selection-step" id="subcategoryStep" style="display: none;">
+          <h3 class="step-title">
+            <span class="step-number">3</span>
+            Choose Subcategory
+          </h3>
+          
+          <div class="subcategory-selection-grid" id="subcategoryGrid">
+            <!-- Subcategory cards will be generated by JavaScript -->
+          </div>
+        </div>
+
+        <!-- Status Message -->
+        <div class="selection-status" id="statusMessage"></div>
+
+        <!-- Proceed Button -->
+        <div class="selection-actions">
+          <button class="btn btn-primary btn-large" onclick="proceedToQuiz()" id="proceedBtn" disabled>
+            Start Quiz
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2026 Language Tutor. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script>
+    let selectedLanguage = 'mandarin'; // Auto-select Mandarin since it's the only option
+    let selectedLevel = null;
+    let selectedCategory = null;
+    let selectedSubcategory = null;
+
+    function selectLevel(level) {
+      selectedLevel = level;
+      selectedCategory = null; // Reset category when level changes
+      selectedSubcategory = null; // Reset subcategory
+
+      // Show category selection for level1 and level2
+      const categoryStep = document.getElementById('categoryStep');
+      const subcategoryStep = document.getElementById('subcategoryStep');
+
+      if (level === 'level1' || level === 'level2') {
+        categoryStep.style.display = 'block';
+        subcategoryStep.style.display = 'none';
+        setTimeout(() => {
+          categoryStep.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }, 100);
+      } else if (level === 'newbie') {
+        categoryStep.style.display = 'none';
+        subcategoryStep.style.display = 'block';
+        renderSubcategories();
+        setTimeout(() => {
+          subcategoryStep.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }, 100);
+      } else {
+        categoryStep.style.display = 'none';
+        subcategoryStep.style.display = 'none';
+      }
+      updateUI();
+    }
+
+    function selectCategory(category) {
+      selectedCategory = category;
+      selectedSubcategory = null;
+      const subcategoryStep = document.getElementById('subcategoryStep');
+      if (selectedLevel === 'level1') {
+        subcategoryStep.style.display = 'block';
+        renderSubcategories();
+        setTimeout(() => {
+          subcategoryStep.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }, 100);
+      } else {
+        subcategoryStep.style.display = 'none';
+      }
+      updateUI();
+    }
+
+    function selectSubcategory(subcat) {
+      selectedSubcategory = subcat;
+      updateUI();
+    }
+
+    function capitalize(str) {
+      return str.charAt(0).toUpperCase() + str.slice(1);
+    }
+
+    function renderSubcategories() {
+      const grid = document.getElementById('subcategoryGrid');
+      grid.innerHTML = '';
+      let subcats = [];
+      if (selectedLevel === 'newbie') {
+        subcats = ['novice', 'rookie'];
+      } else if (selectedLevel === 'level1') {
+        subcats = ['novice', 'apprentice', 'adept', 'virtuoso', 'maestro'];
+      }
+      subcats.forEach(subcat => {
+        const card = document.createElement('div');
+        card.className = 'subcategory-card selection-card';
+        card.setAttribute('data-subcategory', subcat);
+        card.onclick = () => selectSubcategory(subcat);
+        card.innerHTML = `<div class="card-icon">🎯</div><h4 class="card-title">${capitalize(subcat)}</h4>`;
+        grid.appendChild(card);
+      });
+    }
+
+    function updateUI() {
+      // Update selected states for level cards
+      document.querySelectorAll('.selection-card[data-level]').forEach(card => {
+        const level = card.getAttribute('data-level');
+        card.classList.toggle('selected', level === selectedLevel);
+      });
+      
+      // Update selected states for category cards
+      document.querySelectorAll('.selection-card[data-category]').forEach(card => {
+        const category = card.getAttribute('data-category');
+        card.classList.toggle('selected', category === selectedCategory);
+      });
+      
+      // Update selected states for subcategory cards
+      document.querySelectorAll('.subcategory-card').forEach(card => {
+        const subcat = card.getAttribute('data-subcategory');
+        card.classList.toggle('selected', subcat === selectedSubcategory);
+      });
+      
+      // Enable/disable proceed button
+      let enableProceed = false;
+      if (selectedLevel === 'newbie') {
+        enableProceed = !!selectedSubcategory;
+      } else if (selectedLevel === 'level1') {
+        enableProceed = !!(selectedCategory && selectedSubcategory);
+      } else {
+        enableProceed = !!selectedLevel;
+      }
+      document.getElementById('proceedBtn').disabled = !enableProceed;
+      
+      // Update status message
+      const statusMsg = document.getElementById('statusMessage');
+      if (selectedLevel) {
+        const levelNames = {
+          'newbie': 'Newbie',
+          'level1': 'Level 1',
+          'level2': 'Level 2',
+          'sjkc': 'SJKC'
+        };
+        const categoryNames = {
+          'text': 'Text',
+          'hanyupinyin': 'Hanyu Pinyin',
+          'extravocab': 'Extra Vocab'
+        };
+        let message = `<span class="status-icon">✓</span> ${levelNames[selectedLevel] || selectedLevel}`;
+        if (selectedCategory) {
+          message += ` - ${categoryNames[selectedCategory]}`;
+        }
+        if (selectedSubcategory) {
+          message += ` - ${capitalize(selectedSubcategory)}`;
+        }
+        statusMsg.innerHTML = message;
+        statusMsg.className = 'selection-status active';
+      } else {
+        statusMsg.innerHTML = '';
+        statusMsg.className = 'selection-status';
+      }
+    }
+
+    function proceedToQuiz() {
+      if (selectedLanguage && selectedLevel) {
+        let url = `quizzes.html?language=${selectedLanguage}&level=${selectedLevel}`;
+        if (selectedCategory) {
+          url += `&category=${selectedCategory}`;
+        }
+        if (selectedSubcategory) {
+          url += `&subcategory=${selectedSubcategory}`;
+        }
+        window.location.href = url;
+      }
+    }
+  </script>
+  <script src="app.js"></script>
+</body>
+</html>
